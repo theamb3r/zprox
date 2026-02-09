@@ -1,0 +1,76 @@
+ <script src="https://unpkg.com/psl@latest/dist/psl.umd.cjs"></script>
+<script>
+function encode(str) {
+  if (!str) return str;
+  return encodeURIComponent(
+    str
+      .toString()
+      .split('')
+      .map((char, ind) => ind % 2 ? String.fromCharCode(char.charCodeAt() ^ 2) : char)
+      .join('')
+  );
+}
+function isValidURL(string) {
+  try {
+    new URL(string);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+function openprox() {
+    var parsed = psl.parse(location.hostname);
+    document.getElementById('swframe').src='https://pb.' + parsed["sld"] + "." + parsed["tld"]
+    if (isValidURL(document.getElementById('search').value)) {
+        document.getElementById('frame').src='https://pb.' + parsed["sld"] + "." + parsed["tld"] + '/~/' + encode(document.getElementById('search').value)
+    } else {
+        document.getElementById('frame').src='https://pb.' + parsed["sld"] + "." + parsed["tld"] + '/~/' + encode('https://duckduckgo.com/?q=' + document.getElementById('search').value)
+    }
+    document.getElementById('frame').style.display = 'block';
+}
+// function init() {
+//     var parsedd = psl.parse(location.hostname);
+//     window.open('https://pb.' + parsedd["sld"] + "." + parsedd["tld"])
+// }
+var popupWindow; // Declare a global variable to store the reference
+
+function openPopup() {
+    var parsedd = psl.parse(location.hostname);
+    var url = 'https://pb.' + parsedd["sld"] + "." + parsedd["tld"] // The URL of your popup page
+    var name = "swreg"; // A unique name for the window
+    var features = "width=400,height=300,resizable=yes,scrollbars=yes"; // Window features
+
+    popupWindow = window.open(url, name, features);
+}
+function closePopup() {
+  if (popupWindow && !popupWindow.closed) {
+    popupWindow.close();
+  } else {
+    alert("The popup is already closed or was never opened.");
+  }
+}
+function init() {
+    openPopup();
+    setTimeout(closePopup, 500);
+}
+</script>
+<style>
+body {
+    margin: 0px;
+    padding: 0px;
+}
+#frame {
+    height: 100%;
+    width: 100%;
+    position: absolute;
+    z-index: 999999;
+    margin: 0px;
+    border: 0px solid black;
+}
+</style>
+<iframe onload="init()" src="https://example.com" style="display: none;"></iframe>
+<body>
+<iframe src="" id="frame" style="display: none;"></iframe>
+<input id="search">
+<button onclick="openprox()">Go</button>
+</body>
